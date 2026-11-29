@@ -62,6 +62,15 @@ def _refus(code, fn, *args, **kwargs):
     raise AssertionError(f"échec : refus {code} attendu, aucune erreur levée")
 
 
+def _expect_nom_reel(exc, user, label):
+    """Un refus de caisse nomme le compte par son nom réel, jamais par son surnom."""
+    _expect(user.name in exc.message, f"{label} : nom réel attendu dans le refus")
+    _expect(
+        not user.nickname or user.nickname not in exc.message,
+        f"{label} : surnom interdit dans le refus",
+    )
+
+
 def _csrf(html, field="_csrf"):
     pattern = (
         r'name="csrf-token" content="([^"]+)"'
@@ -89,11 +98,13 @@ def _user(
     balance=0,
     blacklist=False,
     blacklist_alcohol=False,
+    nickname=None,
     password="secret123",
 ):
     n = next(_seq)
     user = User(
         name=f"Caisse Test {n}",
+        nickname=nickname,
         username=f"caisse.test.{n}",
         password_hash=generate_password_hash(password),
         team_status="mandat" if team else "etudiant",
@@ -205,7 +216,7 @@ def test_decouvert_mot_de_passe_admin_et_limite():
     app = create_app()
     with app.app_context():
         article = _article(std=300)
-        user = _user(balance=100)
+        user = _user(balance=100, nickname="Surnom découvert")
         before = _purchase_count()
         # Solde positif avant l'achat : pas de mot de passe, le négatif est ouvert.
         T.create_purchase(
@@ -229,8 +240,12 @@ def test_decouvert_mot_de_passe_admin_et_limite():
             contributor_ids=[user.id],
         )
         _expect(
-            user.display_name in exc.extra.get("negative_users", []),
-            "le refus nomme l'étudiant concerné",
+            user.name in exc.extra.get("negative_users", []),
+            "le refus nomme l'étudiant par son nom réel",
+        )
+        _expect(
+            user.nickname not in exc.extra.get("negative_users", []),
+            "le surnom est absent de la liste des comptes négatifs",
         )
         _expect(_purchase_count() == before + 1, "aucune transaction écrite sans mot de passe")
 
@@ -244,8 +259,8 @@ def test_decouvert_mot_de_passe_admin_et_limite():
         _expect(_balance(user.id) == -500, f"découvert max -500 (obtenu {_balance(user.id)})")
 
         big = _article(std=1000)
-        pauvre = _user(balance=0)
-        _refus(
+        pauvre = _user(balance=0, nickname="Surnom fauché")
+        exc = _refus(
             "overdraft_limit",
             T.create_purchase,
             operator_label="test",
@@ -254,6 +269,7 @@ def test_decouvert_mot_de_passe_admin_et_limite():
             contributor_ids=[pauvre.id],
             admin_password=ADMIN_PASSWORD,
         )
+        _expect_nom_reel(exc, pauvre, "découvert maximum")
         _expect(_balance(pauvre.id) == 0, "solde intact après refus du découvert maximum")
 
 
@@ -262,8 +278,8 @@ def test_blacklists():
     with app.app_context():
         biere = _article(kind="biere", alcohol=True, std=300)
         soft = _article(kind="soft", alcohol=False, std=200)
-        bloque = _user(balance=1000, blacklist=True)
-        _refus(
+        bloque = _user(balance=1000, blacklist=True, nickname="Surnom masqué")
+        exc = _refus(
             "blacklist",
             T.create_purchase,
             operator_label="test",
@@ -271,9 +287,10 @@ def test_blacklists():
             items=[{"article_id": soft.id, "quantity": 1}],
             contributor_ids=[bloque.id],
         )
+        _expect_nom_reel(exc, bloque, "encaissement blacklist")
         # Le statut n'est plus affiché dans les recherches : le blocage des
         # opérations de caisse intervient uniquement à la validation.
-        _refus(
+        exc = _refus(
             "blacklist",
             T.create_reload,
             operator_label="test",
@@ -282,7 +299,8 @@ def test_blacklists():
             amount_cents=500,
             payment_method="cb",
         )
-        _refus(
+        _expect_nom_reel(exc, bloque, "rechargement blacklist")
+        exc = _refus(
             "blacklist",
             T.create_withdrawal,
             operator_label="test",
@@ -290,9 +308,10 @@ def test_blacklists():
             user=bloque,
             amount_cents=100,
         )
+        _expect_nom_reel(exc, bloque, "retrait blacklist")
         _expect(_balance(bloque.id) == 1000, "blacklist : solde intact après refus")
-        alcool = _user(balance=1000, blacklist_alcohol=True)
-        _refus(
+        alcool = _user(balance=1000, blacklist_alcohol=True, nickname="Surnom alcool")
+        exc = _refus(
             "alcohol",
             T.create_purchase,
             operator_label="test",
@@ -300,6 +319,7 @@ def test_blacklists():
             items=[{"article_id": biere.id, "quantity": 1}],
             contributor_ids=[alcool.id],
         )
+        _expect_nom_reel(exc, alcool, "encaissement blacklist alcool")
         t = T.create_purchase(
             operator_label="test",
             campus="brest",

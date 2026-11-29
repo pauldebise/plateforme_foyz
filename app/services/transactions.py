@@ -511,7 +511,7 @@ def create_purchase(
             if u.blacklist:
                 raise OperationError(
                     "blacklist",
-                    f"{u.display_name} est blacklisté : la transaction est impossible.",
+                    f"{u.name} est blacklisté : la transaction est impossible.",
                 )
     has_alcohol = any(a.is_alcohol for a, _ in lines) or any(
         a.article_type in ALCOHOL_TYPES for a, _ in lines
@@ -521,7 +521,7 @@ def create_purchase(
             if u.blacklist_alcohol:
                 raise OperationError(
                     "alcohol",
-                    f"{u.display_name} est blacklist alcool : commande avec alcool refusée.",
+                    f"{u.name} est blacklist alcool : commande avec alcool refusée.",
                 )
 
     all_team = (not direct) and users and all(u.is_team for u in users)
@@ -570,7 +570,7 @@ def create_purchase(
             if new_balance < -S.overdraft_limit():
                 raise OperationError(
                     "overdraft_limit",
-                    f"Découvert maximum dépassé pour {u.display_name} : transaction refusée.",
+                    f"Découvert maximum dépassé pour {u.name} : transaction refusée.",
                 )
             if w.balance < 0:
                 already_negative.append(u)
@@ -589,7 +589,7 @@ def create_purchase(
             raise OperationError(
                 "admin_password_required",
                 "Un étudiant est déjà dans le négatif : mot de passe administrateur requis.",
-                {"negative_users": [u.display_name for u in already_negative]},
+                {"negative_users": [u.name for u in already_negative]},
             )
 
     ttype = "direct" if direct else "achat"
@@ -640,7 +640,7 @@ def create_purchase(
                 db.session.rollback()
                 raise OperationError(
                     "overdraft_limit",
-                    f"Découvert maximum dépassé pour {u.display_name} : transaction refusée.",
+                    f"Découvert maximum dépassé pour {u.name} : transaction refusée.",
                 )
         for u, share in zip(users, shares, strict=True):
             w = wallets[u.id]
@@ -771,7 +771,7 @@ def _require_not_blacklisted(user, action):
     if user.blacklist:
         raise OperationError(
             "blacklist",
-            f"{user.display_name} est blacklisté : {action} est impossible.",
+            f"{user.name} est blacklisté : {action} est impossible.",
         )
 
 
