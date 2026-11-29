@@ -271,6 +271,26 @@ def test_blacklists():
             items=[{"article_id": soft.id, "quantity": 1}],
             contributor_ids=[bloque.id],
         )
+        # Le statut n'est plus affiché dans les recherches : le blocage des
+        # opérations de caisse intervient uniquement à la validation.
+        _refus(
+            "blacklist",
+            T.create_reload,
+            operator_label="test",
+            campus="brest",
+            user=bloque,
+            amount_cents=500,
+            payment_method="cb",
+        )
+        _refus(
+            "blacklist",
+            T.create_withdrawal,
+            operator_label="test",
+            campus="brest",
+            user=bloque,
+            amount_cents=100,
+        )
+        _expect(_balance(bloque.id) == 1000, "blacklist : solde intact après refus")
         alcool = _user(balance=1000, blacklist_alcohol=True)
         _refus(
             "alcohol",

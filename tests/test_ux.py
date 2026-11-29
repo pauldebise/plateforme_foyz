@@ -127,6 +127,29 @@ def test_paiement_direct_au_tarif_standard():
     _expect(res.returncode == 0 and "ok" in res.stdout, f"tarif direct : {res.stdout}{res.stderr}")
 
 
+def test_vignettes_blacklist_discretes():
+    """Le libellé « blacklist » ne doit jamais apparaître côté caisse.
+
+    Rechargement/retrait/transfert : aucune vignette. Encaissement : une
+    pastille de couleur uniquement, pour ne pas révéler le statut au client.
+    """
+    app_js = (STATIC / "js" / "app.js").read_text(encoding="utf-8")
+    payment_js = (STATIC / "js" / "payment.js").read_text(encoding="utf-8")
+    operation_js = (STATIC / "js" / "operation.js").read_text(encoding="utf-8")
+    css = (STATIC / "css" / "app.css").read_text(encoding="utf-8")
+
+    _expect("badge-blacklist" not in app_js, "recherche : plus de vignette écrite")
+    _expect("badge-blacklist" not in payment_js, "caisse : plus de vignette écrite")
+    _expect("badge-blacklist" not in operation_js, "opérations : plus de vignette écrite")
+    _expect("badge-alcool" not in operation_js, "opérations : plus de vignette alcool")
+    _expect("restrictionDots" in app_js, "pastilles de restriction partagées")
+    _expect(
+        "restriction: 'dots'" in payment_js,
+        "caisse : pastilles activées dans la recherche",
+    )
+    _expect("restriction-dot" in css, "pastilles de restriction stylées")
+
+
 def test_payment_mobile_card_order():
     app = create_app()
     client = app.test_client()

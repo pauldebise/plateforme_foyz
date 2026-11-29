@@ -98,11 +98,7 @@ function renderContributors() {
     info.appendChild(makeEl('strong', '', c.name));
     info.appendChild(document.createTextNode(' '));
     info.appendChild(balanceBadge(c.balance));
-    const badges = [];
-    if (c.blacklist) badges.push(['badge-blacklist', 'blacklist']);
-    if (c.blacklist_alcohol) badges.push(['badge-alcool', 'blacklist alcool']);
-    if (badges.length) info.appendChild(document.createTextNode(' '));
-    appendBadges(info, badges);
+    if (c.blacklist || c.blacklist_alcohol) info.appendChild(restrictionDots(c));
     const button = makeEl('button', 'btn btn-sm btn-outline-danger');
     button.title = 'Retirer';
     button.appendChild(makeEl('i', 'bi bi-x'));
@@ -870,7 +866,7 @@ initStudentSearch(els.search, els.results, (r) => {
   renderCatalog();
   renderCart();
   if (els.catalogSearch) els.catalogSearch.focus();
-}, { campus: CAMPUS });
+}, { campus: CAMPUS, restriction: 'dots' });
 
 if (els.rgSearch) {
   let rgUser = null;

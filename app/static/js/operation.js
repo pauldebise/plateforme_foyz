@@ -21,11 +21,6 @@ document.querySelectorAll('.op-search').forEach((input) => {
     info.appendChild(makeEl('strong', '', selected.name));
     info.appendChild(document.createTextNode(' '));
     info.appendChild(balanceBadge(selected.balance));
-    const badges = [];
-    if (selected.blacklist) badges.push(['badge-blacklist', 'blacklist']);
-    if (selected.blacklist_alcohol) badges.push(['badge-alcool', 'blacklist alcool']);
-    if (badges.length) info.appendChild(document.createTextNode(' '));
-    appendBadges(info, badges);
     const remove = makeEl('button', 'btn btn-sm btn-outline-danger');
     remove.type = 'button';
     remove.title = 'Retirer';
@@ -79,11 +74,6 @@ function initTransferMultiSelect({ searchId, resultsId, inputsId, listId }) {
       info.appendChild(makeEl('strong', '', u.name));
       info.appendChild(document.createTextNode(' '));
       info.appendChild(balanceBadge(u.balance));
-      const badges = [];
-      if (u.blacklist) badges.push(['badge-blacklist', 'blacklist']);
-      if (u.blacklist_alcohol) badges.push(['badge-alcool', 'blacklist alcool']);
-      if (badges.length) info.appendChild(document.createTextNode(' '));
-      appendBadges(info, badges);
       const remove = makeEl('button', 'btn btn-sm btn-outline-danger');
       remove.type = 'button';
       remove.title = 'Retirer';

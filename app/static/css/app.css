@@ -264,6 +264,10 @@ tr[data-href]:hover td, tr[data-href]:focus-visible td { background: #eef3f8; }
 .balance-chip { font-size: .8rem; }
 .badge-blacklist { background: #8a1c1c; }
 .badge-alcool { background: #b45309; }
+.restriction-dots { display: inline-flex; align-items: center; gap: .2rem; vertical-align: middle; }
+.restriction-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); }
+.restriction-dot-danger { background: #8a1c1c; }
+.restriction-dot-warning { background: #c99700; }
 
 .cancelled-row { opacity: .5; text-decoration: line-through; }
 

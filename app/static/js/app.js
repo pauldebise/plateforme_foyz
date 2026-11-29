@@ -18,6 +18,28 @@ function appendBadges(parent, badges) {
   });
 }
 
+// Statut de restriction : une pastille de couleur, jamais le libellé
+// « blacklist ». Un client peut lire l'écran de la caisse ; l'équipe connaît
+// le code (rouge : restriction active, jaune : restriction alcool).
+function restrictionDots(user) {
+  const wrap = makeEl('span', 'restriction-dots ms-1');
+  if (user.blacklist) {
+    const dot = makeEl('span', 'restriction-dot restriction-dot-danger');
+    dot.title = 'Restriction active';
+    dot.setAttribute('role', 'img');
+    dot.setAttribute('aria-label', 'Restriction active');
+    wrap.appendChild(dot);
+  }
+  if (user.blacklist_alcohol) {
+    const dot = makeEl('span', 'restriction-dot restriction-dot-warning');
+    dot.title = 'Restriction alcool';
+    dot.setAttribute('role', 'img');
+    dot.setAttribute('aria-label', 'Restriction alcool');
+    wrap.appendChild(dot);
+  }
+  return wrap;
+}
+
 // Pastille de solde : rouge et en gras quand le solde est négatif, pour que
 // l'opérateur voie tout de suite que l'étudiant doit recharger.
 function balanceBadge(cents, extraClass) {
@@ -154,9 +176,10 @@ function initStudentSearch(inputEl, listEl, onPick, options = {}) {
       info.appendChild(makeEl('strong', '', r.name));
       if (r.promotion) info.appendChild(makeEl('span', 'text-muted small', ` · promo ${r.promotion}`));
       info.appendChild(balanceBadge(r.balance, 'balance-chip ms-1'));
+      if (options.restriction === 'dots' && (r.blacklist || r.blacklist_alcohol)) {
+        info.appendChild(restrictionDots(r));
+      }
       const badges = [];
-      if (r.blacklist) badges.push(['badge-blacklist', 'blacklist']);
-      if (r.blacklist_alcohol) badges.push(['badge-alcool', 'blacklist alcool']);
       if (r.is_team) badges.push(['bg-secondary', 'équipe']);
       appendBadges(info, badges);
       div.appendChild(info);

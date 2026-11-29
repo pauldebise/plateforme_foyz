@@ -762,6 +762,19 @@ def return_glasses(*, operator_label, campus, user, count, idempotency_key=None)
     return t
 
 
+def _require_not_blacklisted(user, action):
+    """Refus d'une opération de caisse pour un compte blacklisté.
+
+    Le statut n'est plus affiché dans les recherches de noms : la
+    confidentialité prime, le refus n'intervient qu'à la validation.
+    """
+    if user.blacklist:
+        raise OperationError(
+            "blacklist",
+            f"{user.display_name} est blacklisté : {action} est impossible.",
+        )
+
+
 def create_reload(
     *, operator_label, campus, user, amount_cents, payment_method, idempotency_key=None
 ):
@@ -770,6 +783,7 @@ def create_reload(
     existing = _existing_by_key(idempotency_key)
     if existing is not None:
         return existing
+    _require_not_blacklisted(user, "le rechargement")
     amount = _int_or_invalid(amount_cents, "Montant invalide.")
     _check_operation_amount(amount)
     payment_method = _payment_method_or_invalid(payment_method)
@@ -806,6 +820,7 @@ def create_withdrawal(*, operator_label, campus, user, amount_cents, idempotency
     existing = _existing_by_key(idempotency_key)
     if existing is not None:
         return existing
+    _require_not_blacklisted(user, "le retrait")
     amount = _int_or_invalid(amount_cents, "Montant invalide.")
     _check_operation_amount(amount)
     w = _lock_wallets(campus, [user])[user.id]
