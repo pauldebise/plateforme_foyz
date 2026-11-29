@@ -1,10 +1,10 @@
 const TREASURY = JSON.parse(document.getElementById('treasury-data').textContent);
 const euros = (cents) => cents / 100;
 
-// Deux barres côte à côte par mois : rechargements (entrée d'argent) et ventes
-// (sortie de monnaie virtuelle). Les ventes forment une seule barre empilée,
-// ventes ordinaires puis évènements/soirées. L'option `stack` regroupe les
-// séries : deux groupes = deux barres côte à côte.
+// Trois barres côte à côte par mois : rechargements (entrée d'argent), retraits
+// (argent rendu) et ventes (sortie de monnaie virtuelle). Les ventes forment
+// une seule barre empilée, ventes ordinaires puis évènements/soirées. L'option
+// `stack` regroupe les séries : trois groupes = trois barres côte à côte.
 new Chart(document.getElementById('chart-treasury'), {
   type: 'bar',
   data: {
@@ -15,6 +15,12 @@ new Chart(document.getElementById('chart-treasury'), {
         data: TREASURY.map((e) => euros(e.reloads_total)),
         backgroundColor: 'rgba(0,82,156,.85)',
         stack: 'rechargements',
+      },
+      {
+        label: 'Retraits',
+        data: TREASURY.map((e) => euros(e.withdrawals_total)),
+        backgroundColor: 'rgba(220,53,69,.85)',
+        stack: 'retraits',
       },
       {
         label: 'Ventes (hors évènements/soirées)',

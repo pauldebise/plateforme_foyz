@@ -15,7 +15,7 @@
 <div class="card mb-4">
   <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
     <span>Douze mois glissants</span>
-    <span class="small text-muted fw-normal">Pour chaque mois : rechargements (argent encaissé) à côté des ventes (consommation de la monnaie virtuelle)</span>
+    <span class="small text-muted fw-normal">Pour chaque mois : rechargements (argent encaissé), retraits (argent rendu) et ventes (consommation de la monnaie virtuelle)</span>
   </div>
   <div class="card-body"><canvas id="chart-treasury" height="110"></canvas></div>
 </div>
@@ -33,6 +33,7 @@
         <tr>
           <th rowspan="2">Mois</th>
           <th colspan="{{ PAYMENT_METHODS|length }}" class="text-center border-start">Rechargements</th>
+          <th rowspan="2" class="text-center border-start">Retraits</th>
           <th colspan="2" class="text-center border-start">Ventes</th>
           <th rowspan="2" class="text-center border-start">Rapport</th>
         </tr>
@@ -47,6 +48,7 @@
         <tr>
           <td class="fw-semibold">{{ e.label }}</td>
           {% for key in PAYMENT_METHODS %}<td class="text-end border-start">{{ e.reloads_by_method[key]|eur }}</td>{% endfor %}
+          <td class="text-end border-start">{{ e.withdrawals_total|eur }}</td>
           <td class="text-end border-start">{{ e.sales_other|eur }}</td>
           <td class="text-end border-start">{{ e.sales_events|eur }}</td>
           <td class="text-center border-start">
@@ -62,8 +64,9 @@
   </div>
   <div class="card-footer small text-muted">
     Les ventes correspondent à la consommation de la monnaie virtuelle : cette somme a déjà été encaissée lors des
-    rechargements, il ne faut donc pas l'additionner à eux. Le détail des ventes par type d'article (bière, cidre,
-    snacks…) est disponible dans les rapports CSV.
+    rechargements, il ne faut donc pas l'additionner à eux. Les retraits sont l'argent rendu aux étudiants :
+    rechargements moins retraits donnent l'encaissement net du mois. Le détail des ventes par type d'article (bière,
+    cidre, snacks…) est disponible dans les rapports CSV.
   </div>
 </div>
 {% endblock %}

@@ -1139,6 +1139,7 @@ def tresorerie_export_mensuel():
     for key, label in PAYMENT_METHODS.items():
         rows.append(["Rechargements", label, f"{entry['reloads_by_method'][key] / 100:.2f}"])
     rows.append(["Rechargements", "Total rechargements", f"{entry['reloads_total'] / 100:.2f}"])
+    rows.append(["Retraits", "Total retraits", f"{entry['withdrawals_total'] / 100:.2f}"])
     for key, label in ARTICLE_TYPES.items():
         rows.append(["Ventes par type", label, f"{entry['sales_by_type'][key] / 100:.2f}"])
     rows.append(["Ventes", "Hors évènements/soirées", f"{entry['sales_other'] / 100:.2f}"])
@@ -1164,7 +1165,7 @@ def tresorerie_export_annuel():
     rows = []
     totals = {k: 0 for k in PAYMENT_METHODS}
     totals_type = {k: 0 for k in ARTICLE_TYPES}
-    tot_reload = tot_other = tot_events = tot_sales = 0
+    tot_reload = tot_withdrawals = tot_other = tot_events = tot_sales = 0
     for e in report:
         row = [e["label"]]
         for key in PAYMENT_METHODS:
@@ -1172,11 +1173,13 @@ def tresorerie_export_annuel():
             totals[key] += v
             row.append(f"{v / 100:.2f}")
         row.append(f"{e['reloads_total'] / 100:.2f}")
+        row.append(f"{e['withdrawals_total'] / 100:.2f}")
         for key in ARTICLE_TYPES:
             v = e["sales_by_type"][key]
             totals_type[key] += v
             row.append(f"{v / 100:.2f}")
         tot_reload += e["reloads_total"]
+        tot_withdrawals += e["withdrawals_total"]
         tot_other += e["sales_other"]
         tot_events += e["sales_events"]
         tot_sales += e["sales_total"]
@@ -1191,6 +1194,7 @@ def tresorerie_export_annuel():
             "TOTAL (12 mois)",
             *[f"{totals[k] / 100:.2f}" for k in PAYMENT_METHODS],
             f"{tot_reload / 100:.2f}",
+            f"{tot_withdrawals / 100:.2f}",
             *[f"{totals_type[k] / 100:.2f}" for k in ARTICLE_TYPES],
             f"{tot_other / 100:.2f}",
             f"{tot_events / 100:.2f}",
@@ -1203,6 +1207,7 @@ def tresorerie_export_annuel():
             "Mois",
             *[PAYMENT_METHODS[k] for k in PAYMENT_METHODS],
             "Rechargements (total)",
+            "Retraits (total)",
             *[ARTICLE_TYPES[k] for k in ARTICLE_TYPES],
             "Ventes hors évènements/soirées",
             "Ventes évènements/soirées",

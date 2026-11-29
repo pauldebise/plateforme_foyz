@@ -95,6 +95,12 @@ def _setup():
         reload(500, "especes")
         reload(300, "lydia")
         reload(200, "helloasso")
+        T.create_withdrawal(
+            operator_label="t",
+            campus="brest",
+            user=db.session.get(User, student.id),
+            amount_cents=250,
+        )
         sell("biere", 3)  # 300 hors évènements
         sell("cidre", 2)  # 200 hors évènements
         sell("blague", 1)  # 100 hors évènements
@@ -130,6 +136,7 @@ def test_calcul_rechargements_et_ventes():
         e["reloads_by_method"] == {"cb": 1000, "especes": 500, "lydia": 300, "helloasso": 200},
         f"rechargements par moyen {e['reloads_by_method']}",
     )
+    _expect(e["withdrawals_total"] == 250, f"retraits {e['withdrawals_total']}")
     _expect(e["sales_other"] == 600, f"ventes hors évènements/soirées {e['sales_other']}")
     _expect(e["sales_events"] == 1100, f"ventes évènements/soirées {e['sales_events']}")
     _expect(e["sales_total"] == 1700, f"total des ventes {e['sales_total']}")
@@ -148,6 +155,7 @@ def test_tableau_sans_detail_par_type():
     head = page[page.index("<thead") : page.index("</thead>")]
     for label in ("Rechargements", "Carte Bancaire", "Espèces", "Lydia", "HelloAsso"):
         _expect(label in head, f"colonne {label}")
+    _expect("Retraits" in head, "colonne retraits")
     _expect("Hors évènements/soirées" in head, "colonne ventes ordinaires")
     _expect("Évènements/soirées" in head, "colonne ventes évènements/soirées")
     for label in ("Bière", "Cidre", "Vin", "Snacks", "Saucisson", "Blague", "Total entrées"):
@@ -156,9 +164,9 @@ def test_tableau_sans_detail_par_type():
     body = page[page.index("<tbody") : page.index("</tbody>")]
     _expect(body.count("<tr>") == 12, "douze mois")
     last_row = body[body.rindex("<tr>") :]
-    cells = re.findall(r"<td[^>]*>\s*([^<]*?)\s*</td>", last_row)[:7]
+    cells = re.findall(r"<td[^>]*>\s*([^<]*?)\s*</td>", last_row)[:8]
     _expect(
-        cells[1:] == ["10,00 €", "3,00 €", "5,00 €", "2,00 €", "6,00 €", "11,00 €"],
+        cells[1:] == ["10,00 €", "3,00 €", "5,00 €", "2,00 €", "2,50 €", "6,00 €", "11,00 €"],
         f"montants du mois courant : {cells}",
     )
 
@@ -167,8 +175,9 @@ def test_graphique_barres_cote_a_cote():
     js = (STATIC / "js" / "tresorerie.js").read_text(encoding="utf-8")
     _expect("type: 'line'" not in js, "plus de courbe")
     _expect("y2" not in js, "un seul axe vertical")
-    _expect("stack: 'rechargements'" in js and "stack: 'ventes'" in js, "deux barres par mois")
-    _expect("reloads_total" in js and "sales_other" in js and "sales_events" in js, "séries")
+    _expect("stack: 'rechargements'" in js and "stack: 'ventes'" in js, "trois barres par mois")
+    _expect("reloads_total" in js and "withdrawals_total" in js, "séries rechargements/retraits")
+    _expect("sales_other" in js and "sales_events" in js, "séries de ventes")
     page = _setup()["client"].get("/equipe/tresorerie").get_data(as_text=True)
     _expect('id="treasury-data"' in page, "données du graphique")
 
@@ -190,6 +199,7 @@ def test_csv_conservent_le_detail_par_type():
     for label in (
         "Carte Bancaire",
         "Rechargements (total)",
+        "Retraits (total)",
         "Ventes hors évènements/soirées",
         "Ventes évènements/soirées",
         "Ventes (total)",
@@ -204,6 +214,7 @@ def test_csv_conservent_le_detail_par_type():
     _expect(current[col["Ventes évènements/soirées"]] == "11.00", "annuel : évènements")
     _expect(current[col["Ventes (total)"]] == "17.00", "annuel : total ventes")
     _expect(current[col["Rechargements (total)"]] == "20.00", "annuel : total rechargements")
+    _expect(current[col["Retraits (total)"]] == "2.50", "annuel : total retraits")
     total = rows[-1]
     _expect(
         total[0].startswith("TOTAL") and total[col["Ventes (total)"]] == "17.00", "annuel : total"
@@ -219,6 +230,7 @@ def test_csv_conservent_le_detail_par_type():
     labels = {(r[0], r[1]): r[2] for r in monthly if len(r) == 3}
     _expect(labels[("Rechargements", "Carte Bancaire")] == "10.00", "mensuel : CB")
     _expect(labels[("Rechargements", "Total rechargements")] == "20.00", "mensuel : rechargements")
+    _expect(labels[("Retraits", "Total retraits")] == "2.50", "mensuel : retraits")
     _expect(labels[("Ventes par type", "Bière")] == "7.00", "mensuel : détail bière")
     _expect(labels[("Ventes par type", "Évènement/Soirée")] == "7.00", "mensuel : détail évènement")
     _expect(labels[("Ventes", "Hors évènements/soirées")] == "6.00", "mensuel : ventes ordinaires")

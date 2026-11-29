@@ -76,6 +76,7 @@ def treasury(campus):
                 "label": f"{m:02d}/{y}",
                 "reloads_total": 0,
                 "reloads_by_method": {k: 0 for k in PAYMENT_METHODS},
+                "withdrawals_total": 0,
                 "sales_total": 0,
                 "sales_other": 0,
                 "sales_events": 0,
@@ -105,6 +106,27 @@ def treasury(campus):
         entry["reloads_total"] += int(total or 0)
         if method in entry["reloads_by_method"]:
             entry["reloads_by_method"][method] += int(total or 0)
+
+    # Retraits : argent rendu à l'étudiant, à soustraire des rechargements
+    # pour connaître l'encaissement net du mois.
+    withdrawals = (
+        select(
+            month_case.label("month"),
+            func.sum(Transaction.total),
+        )
+        .where(
+            Transaction.campus == campus,
+            Transaction.cancelled.is_(False),
+            Transaction.created_at >= cutoff,
+            Transaction.type == "retrait",
+        )
+        .group_by(month_case)
+    )
+    for label, total in db.session.execute(withdrawals):
+        entry = index.get(_label_key(label))
+        if entry is None:
+            continue
+        entry["withdrawals_total"] += int(total or 0)
 
     # Un seul passage. Une vente est « évènement/soirée » si l'article est de ce
     # type ou si elle a été faite via la passerelle d'un événement ; les autres
