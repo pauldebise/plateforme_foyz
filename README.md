@@ -1,7 +1,7 @@
 # Plateforme Foy'z & Bar — Brest
 
-[![CI](https://github.com/pauldebise/plateforme_foyz_bar/actions/workflows/ci.yml/badge.svg)](https://github.com/pauldebise/plateforme_foyz_bar/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/github/license/pauldebise/plateforme_foyz_bar)](LICENSE)
+[![CI](https://github.com/pauldebise/plateforme_foyz/actions/workflows/ci.yml/badge.svg)](https://github.com/pauldebise/plateforme_foyz/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/pauldebise/plateforme_foyz)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![Docker Compose](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
