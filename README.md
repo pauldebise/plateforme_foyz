@@ -19,7 +19,7 @@ actifs sont pilotés par `FOYZ_ACTIVE_CAMPUSES` (voir
 
 ![Page d'accueil publique de la plateforme](docs/screenshots/accueil.png)
 
-*Interface publique — données de démonstration.*
+*Interface publique — capture de production.*
 
 ## Fonctionnalités
 
