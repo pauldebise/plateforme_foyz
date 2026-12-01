@@ -877,6 +877,11 @@ def create_transfer(
     _check_operation_amount(amount)
     donors = _unique_users(from_users, "Sélectionnez au moins un donneur.")
     recipients = _unique_users(to_users, "Sélectionnez au moins un receveur.")
+    # Un compte blacklisté ne participe à aucun transfert, ni comme donneur ni
+    # comme receveur : sinon le transfert contournerait le blocage des autres
+    # opérations de caisse.
+    for u in {u.id: u for u in donors + recipients}.values():
+        _require_not_blacklisted(u, "le transfert")
     if amount < len(donors) or amount < len(recipients):
         # Sinon une part nulle apparaîtrait : au moins 1 centime par compte.
         raise OperationError(

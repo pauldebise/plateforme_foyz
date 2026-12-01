@@ -309,6 +309,54 @@ def test_blacklists():
             amount_cents=100,
         )
         _expect_nom_reel(exc, bloque, "retrait blacklist")
+
+        # Un compte blacklisté ne participe à aucun transfert, d'un côté comme
+        # de l'autre, même noyé dans une sélection collective.
+        sain = _user(balance=1000)
+        autre = _user(balance=0)
+        before = _purchase_count()
+        exc = _refus(
+            "blacklist",
+            T.create_transfer,
+            operator_label="test",
+            campus="brest",
+            from_users=[bloque],
+            to_users=[autre],
+            amount_cents=100,
+        )
+        _expect_nom_reel(exc, bloque, "transfert donneur blacklist")
+        exc = _refus(
+            "blacklist",
+            T.create_transfer,
+            operator_label="test",
+            campus="brest",
+            from_users=[sain, bloque],
+            to_users=[autre],
+            amount_cents=100,
+        )
+        _expect_nom_reel(exc, bloque, "transfert donneur blacklist parmi plusieurs")
+        exc = _refus(
+            "blacklist",
+            T.create_transfer,
+            operator_label="test",
+            campus="brest",
+            from_users=[sain],
+            to_users=[autre, bloque],
+            amount_cents=100,
+        )
+        _expect_nom_reel(exc, bloque, "transfert receveur blacklist parmi plusieurs")
+        exc = _refus(
+            "blacklist",
+            T.create_transfer,
+            operator_label="test",
+            campus="brest",
+            from_users=[bloque],
+            to_users=[bloque],
+            amount_cents=100,
+        )
+        _expect_nom_reel(exc, bloque, "transfert blacklist des deux côtés")
+        _expect(_purchase_count() == before, "transferts blacklist : aucune transaction créée")
+        _expect(_balance(sain.id) == 1000 and _balance(autre.id) == 0, "soldes intacts")
         _expect(_balance(bloque.id) == 1000, "blacklist : solde intact après refus")
         alcool = _user(balance=1000, blacklist_alcohol=True, nickname="Surnom alcool")
         exc = _refus(
