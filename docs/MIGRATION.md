@@ -1,4 +1,4 @@
-# Migration des anciennes bases — Plateforme Foy'z & Bar
+# Migration des anciennes bases — Plateforme Foy'z
 
 Le module `migration/` ingère, transforme et injecte les anciennes bases dans la
 plateforme, en une transaction PostgreSQL unique avec audit comptable

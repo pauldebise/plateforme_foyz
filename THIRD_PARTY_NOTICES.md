@@ -2,7 +2,7 @@
 
 Ce fichier recense les composants tiers embarqués dans le dépôt et reproduit
 leurs licences. Il complète [`LICENSE`](LICENSE), qui couvre le code original
-de la Plateforme Foy'z & Bar.
+de la Plateforme Foy'z.
 
 Les dépendances Python déclarées dans `requirements.txt` et
 `requirements-dev.txt` conservent leurs propres licences ; elles ne sont pas

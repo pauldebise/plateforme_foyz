@@ -1,4 +1,4 @@
-# API externe — Foy'z & Bar
+# API externe — Foy'z
 
 API destinée aux logiciels tiers autorisés (par exemple un script qui adapte
 les prix pendant une soirée). Elle permet de lire des **agrégats de

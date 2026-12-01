@@ -1,4 +1,4 @@
-# Politique de confidentialité — plateforme Foy'z & Bar (modèle à adapter)
+# Politique de confidentialité — plateforme Foy'z (modèle à adapter)
 
 Ce document est un **modèle** destiné à être relu par les responsables de
 l'association puis publié sur le site (page publique ou document lié). Il décrit
@@ -6,7 +6,7 @@ les données réellement traitées par la plateforme.
 
 ## Responsable du traitement
 
-L'association Foy'z & Bar de l'ENSTA Bretagne, représentée par son bureau.
+L'association Foy'z de l'ENSTA Bretagne, représentée par son bureau.
 Contact : _(adresse e-mail à compléter)_.
 
 Le campus de Paris dispose de sa propre plateforme et de sa propre politique de

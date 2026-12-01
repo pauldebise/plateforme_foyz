@@ -1,4 +1,4 @@
-# Plateforme Foy'z & Bar — Brest
+# Plateforme Foy'z — Brest
 
 [![CI](https://github.com/pauldebise/plateforme_foyz/actions/workflows/ci.yml/badge.svg)](https://github.com/pauldebise/plateforme_foyz/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/pauldebise/plateforme_foyz)](LICENSE)
@@ -6,7 +6,7 @@
 [![Docker Compose](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Plateforme web de gestion du Foy'z/Bar de l'ENSTA Bretagne : interface publique,
+Plateforme web du Foy'z de l'ENSTA Bretagne : interface publique,
 interface équipe (caisse, comptes étudiants, statistiques, trésorerie) et
 interface administrateur.
 
@@ -117,7 +117,7 @@ Le modèle complet est décrit dans
 Le code source de ce dépôt est distribué sous **licence MIT** — voir
 [`LICENSE`](LICENSE).
 
-La licence couvre uniquement le code source. Le nom « Foy'z & Bar », le logo,
+La licence couvre uniquement le code source. Le nom « Foy'z », le logo,
 les icônes de l'application et les documents (`docs/`) restent hors périmètre.
 Les bibliothèques tierces embarquées dans `app/static/vendor/` conservent leurs
 licences respectives (MIT) ; le détail figure dans

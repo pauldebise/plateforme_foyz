@@ -682,7 +682,7 @@ def create_app():
         )
         return {
             "csrf_token": lambda: ensure_csrf(),
-            "site_name": get_setting("site_name") or "Foy'z & Bar",
+            "site_name": get_setting("site_name") or "Foy'z",
             "theme_color": safe_color(get_setting(theme_key)),
             "logo": (get_setting(f"logo_{campus}") if raw_campus in CAMPUSSES else "") or "",
             "payment_photo": (
@@ -718,10 +718,10 @@ def create_app():
         theme = safe_color(get_setting("theme_color_public"))
         return (
             jsonify(
-                name=get_setting("site_name") or "Foy'z & Bar",
+                name=get_setting("site_name") or "Foy'z",
                 short_name="Foy'z",
                 description=(
-                    f"Plateforme du Foy'z & Bar — {campus_label(DEFAULT_CAMPUS)} : "
+                    f"Plateforme du Foy'z — {campus_label(DEFAULT_CAMPUS)} : "
                     "caisse, soldes et événements."
                 ),
                 lang="fr",

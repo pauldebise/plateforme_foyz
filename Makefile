@@ -1,4 +1,4 @@
-# Foy'z & Bar — commandes projet
+# Foy'z — commandes projet
 
 PYTHON ?= .venv/bin/python
 SRC_DIR ?= bdd_a_migrer

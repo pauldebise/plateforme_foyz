@@ -1,4 +1,4 @@
-# Architecture — Plateforme Foy'z & Bar
+# Architecture — Plateforme Foy'z
 
 Vue d'ensemble des composants, des flux et des règles structurantes de la
 plateforme. Ce document reste volontairement au niveau global : l'installation

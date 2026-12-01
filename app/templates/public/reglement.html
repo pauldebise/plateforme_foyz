@@ -10,7 +10,7 @@
       <div class="card-body">
         {% set pdfname = pdfs[key] %}
         {% if pdfname %}
-          <p>Dernière version du règlement intérieur du Foy'z/Bar de {{ label }} :</p>
+          <p>Dernière version du règlement intérieur du Foy'z de {{ label }} :</p>
           <a class="btn btn-primary mb-3" href="/uploads/{{ pdfname }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf"></i> Télécharger / consulter</a>
           <iframe src="/uploads/{{ pdfname }}" class="w-100 border rounded" style="height: 420px;" title="Règlement {{ label }}"></iframe>
         {% else %}

@@ -1,4 +1,4 @@
-GUIDE API — FOY'Z & BAR
+GUIDE API — FOY'Z
 =======================
 
 Cette API permet à un logiciel tiers de lire des agrégats de consommation et

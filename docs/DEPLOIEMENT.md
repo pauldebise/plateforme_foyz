@@ -1,4 +1,4 @@
-# Déploiement — Plateforme Foy'z & Bar
+# Déploiement — Plateforme Foy'z
 
 Installation et mise en production de la plateforme. Le [README](../README.md)
 présente le projet ; l'exploitation courante (sauvegardes, supervision,
@@ -56,7 +56,7 @@ flask --app wsgi.py init-db
 # 4. Service systemd
 sudo tee /etc/systemd/system/foyz.service > /dev/null <<'UNIT'
 [Unit]
-Description=Plateforme Foy'z & Bar
+Description=Plateforme Foy'z
 After=network.target postgresql.service
 
 [Service]

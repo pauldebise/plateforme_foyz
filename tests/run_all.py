@@ -165,7 +165,7 @@ def _migrate_postgres(url):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Suites de tests Foy'z & Bar")
+    parser = argparse.ArgumentParser(description="Suites de tests Foy'z")
     parser.add_argument("suites", nargs="*", help="modules à exécuter (défaut : tous)")
     parser.add_argument("--postgres", metavar="URL", help="base PostgreSQL de test jetable")
     parser.add_argument(

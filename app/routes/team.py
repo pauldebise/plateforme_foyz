@@ -62,7 +62,7 @@ STATS_VIEWS = {
 }
 STATS_TEAM_FILTERS = {
     "": "Tous",
-    "team": "Équipe Foy'z/Bar",
+    "team": "Équipe Foy'z",
     "non_team": "Non-équipe",
 }
 STATS_EVENT_FILTERS = {
@@ -1220,7 +1220,7 @@ def tresorerie_export_annuel():
 def site_label():
     from app.services.settings import get_setting
 
-    return get_setting("site_name") or "Foy'z & Bar"
+    return get_setting("site_name") or "Foy'z"
 
 
 @bp.route("/notes")

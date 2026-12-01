@@ -1,4 +1,4 @@
-# Fonctionnalités détaillées — Plateforme Foy'z & Bar
+# Fonctionnalités détaillées — Plateforme Foy'z
 
 Comportements visibles et décisions produit qui n'ont pas leur place dans le
 [README](../README.md).
