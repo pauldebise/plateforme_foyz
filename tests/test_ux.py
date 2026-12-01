@@ -805,6 +805,50 @@ def test_l_entree_encaisse_desktop():
     _expect("pay();" in branch, "Entrée déclenche l'encaissement")
 
 
+def test_m_theme_public_ne_suit_pas_la_session():
+    """La couleur du site public ne dépend pas du campus de la session.
+
+    Un membre connecté qui ouvre une page publique voit le thème public ; la
+    couleur de son campus reste réservée à l'espace équipe et administration.
+    """
+    app = create_app()
+    with app.app_context():
+        old_public = get_setting("theme_color_public")
+        old_brest = get_setting("theme_color_brest")
+        set_setting("theme_color_public", "#123456")
+        set_setting("theme_color_brest", "#abcdef")
+        db.session.commit()
+
+    def primary(html):
+        match = re.search(r"--primary: (#[0-9a-fA-F]{6})", html)
+        _expect(match is not None, "couleur primaire injectée")
+        return match.group(1)
+
+    try:
+        client = app.test_client()
+        _expect(
+            primary(client.get("/").get_data(as_text=True)) == "#123456",
+            "page publique anonyme : couleur publique",
+        )
+
+        _login(client)
+        for path in ("/", "/catalogue"):
+            page = client.get(path).get_data(as_text=True)
+            _expect(
+                primary(page) == "#123456",
+                f"page publique connectée {path} : couleur publique",
+            )
+        _expect(
+            primary(client.get("/equipe/paiement").get_data(as_text=True)) == "#abcdef",
+            "espace équipe : couleur du campus",
+        )
+    finally:
+        with app.app_context():
+            set_setting("theme_color_public", old_public)
+            set_setting("theme_color_brest", old_brest)
+            db.session.commit()
+
+
 def main():
     tests = [
         (name, fn)

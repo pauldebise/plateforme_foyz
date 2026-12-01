@@ -661,6 +661,14 @@ def create_app():
 
         raw_campus = session.get("campus")
         campus = raw_campus if raw_campus in CAMPUSSES else DEFAULT_CAMPUS
+        # Le thème du site public ne dépend jamais de la session : un membre
+        # connecté qui ouvre une page publique garde la couleur publique. Les
+        # couleurs de campus ne s'appliquent qu'aux espaces équipe et admin.
+        theme_key = (
+            f"theme_color_{campus}"
+            if getattr(g, "scope", "public") == "team"
+            else "theme_color_public"
+        )
         current = getattr(g, "current_user", None)
         # campus d'appartenance du membre : seul campus où il peut écrire ;
         # l'admin global écrit sur tout campus actif, il ne porte jamais
@@ -675,11 +683,7 @@ def create_app():
         return {
             "csrf_token": lambda: ensure_csrf(),
             "site_name": get_setting("site_name") or "Foy'z & Bar",
-            "theme_color": safe_color(
-                get_setting(f"theme_color_{campus}")
-                if raw_campus in CAMPUSSES
-                else get_setting("theme_color_public"),
-            ),
+            "theme_color": safe_color(get_setting(theme_key)),
             "logo": (get_setting(f"logo_{campus}") if raw_campus in CAMPUSSES else "") or "",
             "payment_photo": (
                 get_setting(f"payment_photo_{campus}") if raw_campus in CAMPUSSES else ""
