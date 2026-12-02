@@ -118,4 +118,28 @@
     });
   };
   window.initClickableRows();
+  // Champ de motif obligatoire tant que la case de restriction associée est
+  // cochée : le champ porte data-reason-for="<id de la case>". Une case
+  // désactivée (statut posé par une autre équipe) ou un champ en lecture
+  // seule n'exigent rien : l'équipe ne peut pas saisir le motif.
+  document.querySelectorAll('[data-reason-for]').forEach((input) => {
+    const toggle = document.getElementById(input.getAttribute('data-reason-for'));
+    if (!toggle) return;
+    const syncValidity = () => {
+      if (input.required && !input.value.trim()) {
+        input.setCustomValidity('Un motif est obligatoire pour ce statut.');
+      } else {
+        input.setCustomValidity('');
+      }
+    };
+    const sync = () => {
+      const required = toggle.checked && !toggle.disabled && !input.readOnly;
+      input.required = required;
+      input.setAttribute('aria-required', String(required));
+      syncValidity();
+    };
+    toggle.addEventListener('change', sync);
+    input.addEventListener('input', syncValidity);
+    sync();
+  });
 })();

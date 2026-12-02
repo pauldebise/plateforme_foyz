@@ -811,6 +811,7 @@ def test_blacklist_removal_requires_admin_password():
             "name": "Blacklist Test",
             "username": "blacklist.test",
             "blacklist": "on",
+            "blacklist_reason": "Motif blacklist",
             "_csrf": token,
         },
     )
@@ -841,6 +842,8 @@ def test_blacklist_removal_requires_admin_password():
             "username": "blacklist.test",
             "blacklist": "on",
             "blacklist_alcohol": "on",
+            "blacklist_reason": "Motif blacklist",
+            "blacklist_alcohol_reason": "Motif blacklist alcool",
             "_csrf": token,
         },
     )
@@ -959,6 +962,76 @@ def test_blacklist_reasons_stay_on_account_page():
         )
 
 
+def test_blacklist_requires_reason():
+    """Imposer une blacklist (totale ou alcool) exige un motif non vide."""
+    app = create_app()
+    with app.app_context():
+        user = User(name="Motif Obligatoire", username="motif.obligatoire")
+        db.session.add(user)
+        db.session.commit()
+        user_id = user.id
+
+    client = _client(app)
+    base = {"name": "Motif Obligatoire", "username": "motif.obligatoire"}
+
+    def _post(**extra):
+        page = client.get(f"/admin/comptes/{user_id}").get_data(as_text=True)
+        data = {**base, "_csrf": _csrf(page), **extra}
+        return client.post(f"/admin/comptes/{user_id}", data=data, follow_redirects=True)
+
+    for extra, label in (
+        ({"blacklist": "on"}, "blacklist totale sans motif"),
+        ({"blacklist": "on", "blacklist_reason": "   "}, "motif total blanc"),
+        ({"blacklist_alcohol": "on"}, "blacklist alcool sans motif"),
+        ({"blacklist_alcohol": "on", "blacklist_alcohol_reason": "   "}, "motif alcool blanc"),
+    ):
+        res = _post(**extra)
+        _expect("Un motif est obligatoire" in res.get_data(as_text=True), label + " refusé")
+        with app.app_context():
+            user = db.session.get(User, user_id)
+            _expect(
+                not user.blacklist and not user.blacklist_alcohol,
+                label + " : statut inchangé",
+            )
+
+    res = _post(
+        blacklist="on",
+        blacklist_alcohol="on",
+        blacklist_reason="Motif total",
+        blacklist_alcohol_reason="Motif alcool",
+    )
+    _expect(res.status_code == 200, "statuts posés avec motifs")
+    with app.app_context():
+        user = db.session.get(User, user_id)
+        _expect(user.blacklist and user.blacklist_alcohol, "blacklists actives")
+        _expect(
+            user.blacklist_reason == "Motif total"
+            and user.blacklist_alcohol_reason == "Motif alcool",
+            "motifs enregistrés",
+        )
+
+    # Vider le motif d'un statut maintenu actif est refusé.
+    res = _post(blacklist="on", blacklist_alcohol="on")
+    _expect(
+        "Un motif est obligatoire" in res.get_data(as_text=True),
+        "motifs actifs non effaçables",
+    )
+    with app.app_context():
+        user = db.session.get(User, user_id)
+        _expect(
+            user.blacklist_reason == "Motif total"
+            and user.blacklist_alcohol_reason == "Motif alcool",
+            "motifs conservés",
+        )
+
+    # Le retrait d'un statut n'exige aucun motif.
+    res = _post(admin_password=ADMIN_PASSWORD)
+    _expect(res.status_code == 200, f"retrait des blacklists ({res.status_code})")
+    with app.app_context():
+        user = db.session.get(User, user_id)
+        _expect(not user.blacklist and not user.blacklist_alcohol, "statuts retirés")
+
+
 def test_blacklist_lift_reservee_a_equipe_origine():
     """Une blacklist posée par une équipe ne peut être levée que par celle-ci,
     avec son mot de passe administrateur ; l'admin global est exempté et les
@@ -999,6 +1072,8 @@ def test_blacklist_lift_reservee_a_equipe_origine():
             "username": "eleve.blacklist",
             "blacklist": "on",
             "blacklist_alcohol": "on",
+            "blacklist_reason": "Motif blacklist",
+            "blacklist_alcohol_reason": "Motif blacklist alcool",
             "_csrf": token,
         },
     )

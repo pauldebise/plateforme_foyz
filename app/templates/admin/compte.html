@@ -50,10 +50,13 @@
             <div class="form-text">Posée par l'équipe de {{ CAMPUS_LABELS.get(bl.origin, bl.origin) }} — {% if bl.can_lift %}vous pouvez la retirer avec le mot de passe administrateur{% else %}seule cette équipe peut la retirer{% endif %}.</div>
             {% endif %}
             <div class="mt-2">
-              <label class="form-label small mb-1" for="bl-reason">Motif de la blacklist <span class="text-muted">(facultatif)</span></label>
+              <label class="form-label small mb-1" for="bl-reason">Motif de la blacklist
+                {% if u.blacklist and not bl.can_lift %}<span class="text-muted">(lecture seule)</span>
+                {% else %}<span class="text-danger">(obligatoire)</span>{% endif %}</label>
               <input class="form-control form-control-sm" id="bl-reason" name="blacklist_reason" maxlength="255"
                      value="{{ u.blacklist_reason if u.blacklist else '' }}"
                      placeholder="Ex : comportement en soirée"
+                     data-reason-for="bl"
                      {% if u.blacklist and not bl.can_lift %}readonly{% endif %}>
             </div>
           </div>
@@ -66,10 +69,13 @@
             <div class="form-text">Posée par l'équipe de {{ CAMPUS_LABELS.get(ba.origin, ba.origin) }} — {% if ba.can_lift %}vous pouvez la retirer avec le mot de passe administrateur{% else %}seule cette équipe peut la retirer{% endif %}.</div>
             {% endif %}
             <div class="mt-2">
-              <label class="form-label small mb-1" for="bla-reason">Motif de la blacklist alcool <span class="text-muted">(facultatif)</span></label>
+              <label class="form-label small mb-1" for="bla-reason">Motif de la blacklist alcool
+                {% if u.blacklist_alcohol and not ba.can_lift %}<span class="text-muted">(lecture seule)</span>
+                {% else %}<span class="text-danger">(obligatoire)</span>{% endif %}</label>
               <input class="form-control form-control-sm" id="bla-reason" name="blacklist_alcohol_reason" maxlength="255"
                      value="{{ u.blacklist_alcohol_reason if u.blacklist_alcohol else '' }}"
                      placeholder="Ex : refus de vente d'alcool"
+                     data-reason-for="bla"
                      {% if u.blacklist_alcohol and not ba.can_lift %}readonly{% endif %}>
             </div>
           </div>

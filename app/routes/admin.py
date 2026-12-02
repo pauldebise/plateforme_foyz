@@ -484,6 +484,28 @@ def compte(user_id):
                 clamp_text((request.form.get("blacklist_alcohol_reason") or "").strip(), 255)
                 or None
             )
+            # Un statut blacklist actif doit porter un motif. La vérification ne
+            # porte que sur les statuts que l'équipe courante peut modifier :
+            # l'autre équipe consulte le motif sans pouvoir le saisir.
+            missing_reasons = []
+            if (
+                new_bl
+                and (not u.blacklist or _can_lift_blacklist(u.blacklist_by))
+                and not new_bl_reason
+            ):
+                missing_reasons.append("blacklist")
+            if (
+                new_ba
+                and (not u.blacklist_alcohol or _can_lift_blacklist(u.blacklist_alcohol_by))
+                and not new_ba_reason
+            ):
+                missing_reasons.append("blacklist alcool")
+            if missing_reasons:
+                flash(
+                    "Un motif est obligatoire pour la " + " et la ".join(missing_reasons) + ".",
+                    "danger",
+                )
+                return redirect(url_for("admin.compte", user_id=u.id))
             removals = [
                 (label, origin)
                 for was, now, origin, label in (

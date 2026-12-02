@@ -105,6 +105,7 @@ def test_actions_enregistrees():
             "username": "jeanne.audit",
             "promotion": "2026",
             "blacklist": "on",
+            "blacklist_reason": "Motif audit",
             "_csrf": token,
         },
     )
