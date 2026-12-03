@@ -121,7 +121,7 @@
 <script src="{{ static_url('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ static_url('js/base.js') }}"></script>
 {% if christmas_deco_active %}
-<script src="{{ static_url('js/santa-deco.js') }}" defer></script>
+<script src="{{ static_url('js/santa-deco.js') }}" data-santa-message="{{ christmas_deco_message }}" defer></script>
 {% endif %}
 {% block scripts %}{% endblock %}
 </body>

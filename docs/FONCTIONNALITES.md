@@ -39,6 +39,10 @@ module de migration ([MIGRATION.md](MIGRATION.md)).
 - Les dates sont réglables dans **Module dev → Décor de Noël**, réservé au compte
   `admin` (superadmin). Elles sont annuelles (`MM-JJ`, l'année est ignorée) et
   peuvent chevaucher le Nouvel An ; vider les deux champs désactive le décor.
+- **Bulle du Père Noël** : la phrase réglable au même endroit (160 caractères
+  maximum) s'affiche au survol du Père Noël, dans une bulle qui le suit. Sur
+  mobile, un appui sur le sprite l'affiche quelques secondes. Un message vide
+  masque la bulle sans désactiver le décor.
 
 ## Statistiques de consommation
 

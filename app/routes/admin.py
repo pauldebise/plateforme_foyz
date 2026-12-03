@@ -2232,7 +2232,7 @@ SETTING_LABELS = {
 @login_required
 @super_admin_required
 def module_dev_deco_noel():
-    """Dates du décor de Noël : réglage réservé au compte admin global."""
+    """Dates et message de bulle du décor de Noël : admin global uniquement."""
     start_raw = (request.form.get("christmas_deco_start") or "").strip()
     end_raw = (request.form.get("christmas_deco_end") or "").strip()
     if not start_raw and not end_raw:
@@ -2246,12 +2246,24 @@ def module_dev_deco_noel():
                 "danger",
             )
             return redirect(url_for("admin.module_dev"))
+    message = christmas.parse_form_message(request.form.get("christmas_deco_message"))
+    if message is None:
+        flash(
+            "Décor de Noël : la phrase de la bulle ne doit pas dépasser "
+            f"{christmas.MESSAGE_MAX_LENGTH} caractères.",
+            "danger",
+        )
+        return redirect(url_for("admin.module_dev"))
     S.set_setting("christmas_deco_start", start)
     S.set_setting("christmas_deco_end", end)
-    A.record("reglages.deco_noel", details=f"du {start or '—'} au {end or '—'}")
+    S.set_setting("christmas_deco_message", message)
+    A.record(
+        "reglages.deco_noel",
+        details=f"du {start or '—'} au {end or '—'}, message « {message or '—'} »",
+    )
     db.session.commit()
     flash(
-        "Dates du décor de Noël enregistrées." if start else "Décor de Noël désactivé.",
+        "Décor de Noël enregistré." if start else "Décor de Noël désactivé.",
         "success",
     )
     return redirect(url_for("admin.module_dev"))
@@ -2419,4 +2431,5 @@ def module_dev():
         own_campus=own,
         deco_start=deco_start,
         deco_end=deco_end,
+        deco_message_max=christmas.MESSAGE_MAX_LENGTH,
     )

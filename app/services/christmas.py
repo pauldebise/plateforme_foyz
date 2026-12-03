@@ -10,6 +10,9 @@ from datetime import date, datetime
 from app.services.settings import get_setting
 from app.utils import PARIS_TZ
 
+# Phrase de la bulle du Père Noël : longueur maximale acceptée en saisie.
+MESSAGE_MAX_LENGTH = 160
+
 
 def _month_day(value):
     """« MM-JJ » valide -> (mois, jour), sinon None."""
@@ -31,6 +34,14 @@ def parse_form_date(value):
     except (TypeError, ValueError):
         return None
     return f"{parsed.month:02d}-{parsed.day:02d}"
+
+
+def parse_form_message(value):
+    """Phrase de la bulle : texte nettoyé, ou None au-delà de la longueur maximale."""
+    text = str(value or "").strip()
+    if len(text) > MESSAGE_MAX_LENGTH:
+        return None
+    return text
 
 
 def is_active(today=None):

@@ -180,12 +180,17 @@
               <input class="form-control" id="deco-noel-end" type="date" name="christmas_deco_end" value="{{ deco_end }}">
             </div>
             <div class="col-md-4 d-grid">
-              <button class="btn btn-primary"><i class="bi bi-save"></i> Enregistrer les dates</button>
+              <button class="btn btn-primary"><i class="bi bi-save"></i> Enregistrer le décor</button>
             </div>
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="deco-noel-message">Phrase de la bulle</label>
+            <input class="form-control" id="deco-noel-message" type="text" name="christmas_deco_message" maxlength="{{ deco_message_max }}" value="{{ values['christmas_deco_message'] }}" placeholder="Laissez vide pour masquer la bulle">
           </div>
           <div class="form-text mt-2">
             Le Père Noël et les flocons reviennent chaque année entre ces deux dates ;
             l'année est ignorée. Laissez les deux champs vides pour désactiver le décor.
+            La phrase s'affiche dans une bulle quand la souris passe sur le Père Noël.
           </div>
         </form>
       </div>

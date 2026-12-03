@@ -703,6 +703,7 @@ def create_app():
             "deposit_enabled": bool_setting("deposit_enabled"),
             "overdraft_limit": int_setting("overdraft_limit_cents"),
             "christmas_deco_active": christmas_deco_active(),
+            "christmas_deco_message": get_setting("christmas_deco_message"),
         }
 
     def ensure_csrf():

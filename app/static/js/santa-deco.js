@@ -1,7 +1,8 @@
 /*!
  * Santa Deco — décoration de décembre
  * --------------------------------------------------------------------------
- * Père Noël 24×24 (3 frames) + flocons, en overlay canvas fixe.
+ * Père Noël 24×24 (3 frames) + flocons, en overlay canvas fixe, et une bulle
+ * qui affiche une phrase au survol du Père Noël.
  * Aucune dépendance. Les canvas sont en pointer-events:none : le site reste
  * entièrement cliquable. Le sprite est embarqué dans ce fichier.
  *
@@ -10,6 +11,9 @@
  *     window.SantaDecoConfig = { ... };
  *   </script>
  *   <script src="santa-deco.js" defer></script>
+ *
+ * Le message de la bulle peut aussi être fourni par l'attribut
+ * data-santa-message de la balise script.
  *
  * API :
  *   SantaDeco.init(options) / destroy() / setOptions(partial)
@@ -24,6 +28,9 @@
 
   if (!global || !global.document) return;
   if (global.SantaDeco && global.SantaDeco.version) return;
+
+  // Balise courante : le message de la bulle peut y être rendu par le serveur.
+  const SCRIPT_TAG = global.document.currentScript;
 
   const PALETTE = {
     '.': null,
@@ -133,7 +140,7 @@
   const SPRITE_H = 24;
   const CYCLE = [0, 1, 2, 1];
   const TAU = Math.PI * 2;
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
 
   // Flocons pixel art : motifs 7×7, dessinés en carrés de pixelSize px.
   const SNOW_PATTERNS = [
@@ -201,6 +208,13 @@
       wind: 4,           // amplitude de dérive horizontale
       contrast: true,    // petite ombre pixel pour rester visible sur fond clair
     },
+    bubble: {
+      enabled: true,
+      text: '',          // phrase affichée au survol (vide = pas de bulle)
+      maxWidth: 240,     // largeur maximale de la bulle, en px
+      minDuration: 1.6,  // durée minimale d'affichage, en secondes
+      hoverPadding: 6,   // tolérance autour du sprite pour le survol, en px
+    },
   };
 
   let currentOptions = null;
@@ -254,6 +268,12 @@
     o.snow.opacity = clamp(n(o.snow.opacity, 0.8), 0.05, 1);
     o.snow.wind = clamp(n(o.snow.wind, 4), 0, 30);
     o.snow.contrast = o.snow.contrast !== false;
+
+    o.bubble.enabled = o.bubble.enabled !== false;
+    o.bubble.text = String(o.bubble.text == null ? '' : o.bubble.text).trim().slice(0, 160);
+    o.bubble.maxWidth = Math.round(clamp(n(o.bubble.maxWidth, 240), 120, 480));
+    o.bubble.minDuration = clamp(n(o.bubble.minDuration, 1.6), 0, 10);
+    o.bubble.hoverPadding = clamp(n(o.bubble.hoverPadding, 6), 0, 40);
 
     return o;
   }
@@ -535,6 +555,199 @@
     if (!state) return;
     if (state.snowCanvas) drawSnow();
     if (state.santaCanvas) placeSanta();
+    positionBubble();
+  }
+
+  function bubbleNow() {
+    return global.performance && global.performance.now ? global.performance.now() : Date.now();
+  }
+
+  function stopBubble(st) {
+    if (!st) return;
+    if (st.bubbleTimer) {
+      global.clearTimeout(st.bubbleTimer);
+      st.bubbleTimer = 0;
+    }
+    if (st.bubbleEl && st.bubbleEl.parentNode) {
+      st.bubbleEl.parentNode.removeChild(st.bubbleEl);
+    }
+    st.bubbleEl = null;
+    st.bubbleText = null;
+    st.bubbleTail = null;
+    st.bubbleVisible = false;
+    st.bubbleShownAt = 0;
+  }
+
+  function setupBubble() {
+    if (!state) return;
+    stopBubble(state);
+
+    const o = state.options;
+    if (!o.santa.enabled || !o.bubble.enabled || !o.bubble.text) return;
+
+    const el = global.document.createElement('div');
+    el.className = 'santa-deco-bubble';
+    el.setAttribute('aria-hidden', 'true');
+
+    const s = el.style;
+    s.setProperty('position', 'fixed', 'important');
+    s.setProperty('left', '0', 'important');
+    s.setProperty('top', '0', 'important');
+    s.setProperty('z-index', String(o.zIndex + 2), 'important');
+    s.setProperty('max-width', o.bubble.maxWidth + 'px', 'important');
+    s.setProperty('padding', '8px 12px', 'important');
+    s.setProperty('box-sizing', 'border-box', 'important');
+    s.setProperty('background', '#ffffff', 'important');
+    s.setProperty('color', '#1e1e2a', 'important');
+    s.setProperty('border', '2px solid #1e1e2a', 'important');
+    s.setProperty('border-radius', '10px', 'important');
+    s.setProperty('box-shadow', '0 4px 14px rgba(20, 25, 40, 0.28)', 'important');
+    s.setProperty(
+      'font',
+      '600 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif',
+      'important'
+    );
+    s.setProperty('text-align', 'center', 'important');
+    s.setProperty('white-space', 'normal', 'important');
+    s.setProperty('pointer-events', 'none', 'important');
+    s.setProperty('user-select', 'none', 'important');
+    s.setProperty('-webkit-user-select', 'none', 'important');
+    s.setProperty('opacity', '0', 'important');
+    s.setProperty('transition', 'opacity 140ms ease', 'important');
+    s.setProperty('transform', 'translate3d(-9999px, -9999px, 0)', 'important');
+
+    const text = global.document.createElement('span');
+    text.textContent = o.bubble.text;
+    el.appendChild(text);
+
+    // Petite queue en losange : pointe vers le Père Noël.
+    const tail = global.document.createElement('span');
+    const t = tail.style;
+    t.setProperty('position', 'absolute', 'important');
+    t.setProperty('left', '50%', 'important');
+    t.setProperty('bottom', '-8px', 'important');
+    t.setProperty('width', '12px', 'important');
+    t.setProperty('height', '12px', 'important');
+    t.setProperty('background', '#ffffff', 'important');
+    t.setProperty('border-right', '2px solid #1e1e2a', 'important');
+    t.setProperty('border-bottom', '2px solid #1e1e2a', 'important');
+    t.setProperty('box-sizing', 'border-box', 'important');
+    t.setProperty('transform', 'rotate(45deg)', 'important');
+    el.appendChild(tail);
+
+    global.document.documentElement.appendChild(el);
+
+    state.bubbleEl = el;
+    state.bubbleText = text;
+    state.bubbleTail = tail;
+  }
+
+  function positionBubble() {
+    if (!state || !state.bubbleEl || !state.bubbleVisible) return;
+    const el = state.bubbleEl;
+    const width = el.offsetWidth;
+    const height = el.offsetHeight;
+    if (!width || !height) return;
+
+    const center = state.x + state.size / 2;
+    const margin = 8;
+    const left = clamp(
+      center - width / 2,
+      margin,
+      Math.max(margin, state.width - width - margin)
+    );
+    const top = Math.max(margin, Math.round(state.y - height - 14));
+
+    el.style.setProperty(
+      'transform',
+      'translate3d(' + Math.round(left) + 'px, ' + top + 'px, 0)',
+      'important'
+    );
+
+    if (state.bubbleTail) {
+      const tailLeft = clamp(center - left - 6, 12, Math.max(12, width - 24));
+      state.bubbleTail.style.setProperty('left', Math.round(tailLeft) + 'px', 'important');
+    }
+  }
+
+  function showBubble() {
+    if (!state || !state.bubbleEl || !state.options.bubble.text) return;
+    if (!state.bubbleVisible) {
+      state.bubbleVisible = true;
+      state.bubbleShownAt = bubbleNow();
+      if (state.bubbleTimer) {
+        global.clearTimeout(state.bubbleTimer);
+        state.bubbleTimer = 0;
+      }
+      positionBubble();
+      const el = state.bubbleEl;
+      raf(function () {
+        if (state && state.bubbleEl === el && state.bubbleVisible) {
+          el.style.setProperty('opacity', '1', 'important');
+        }
+      });
+    }
+    positionBubble();
+  }
+
+  function hideBubble() {
+    if (!state || !state.bubbleEl) return;
+    state.bubbleVisible = false;
+    state.bubbleShownAt = 0;
+    if (state.bubbleTimer) {
+      global.clearTimeout(state.bubbleTimer);
+      state.bubbleTimer = 0;
+    }
+    state.bubbleEl.style.setProperty('opacity', '0', 'important');
+  }
+
+  function pointerOverSanta() {
+    if (!state || !state.options.bubble.enabled) return false;
+    const pad = state.options.bubble.hoverPadding;
+    return (
+      state.pointerX >= state.x - pad &&
+      state.pointerX <= state.x + state.size + pad &&
+      state.pointerY >= state.y - pad &&
+      state.pointerY <= state.y + state.size + pad
+    );
+  }
+
+  function refreshBubble(now) {
+    if (!state || !state.bubbleEl) return;
+    const at = isNum(now) ? now : bubbleNow();
+
+    if (state.pointerInside && pointerOverSanta()) {
+      showBubble();
+      return;
+    }
+    if (!state.bubbleVisible) return;
+
+    // Une phrase aperçue reste au moins minDuration, même si la souris repart.
+    const remaining =
+      state.options.bubble.minDuration * 1000 - (at - state.bubbleShownAt);
+    if (remaining > 0) {
+      if (!state.bubbleTimer) {
+        state.bubbleTimer = global.setTimeout(function () {
+          state.bubbleTimer = 0;
+          refreshBubble();
+        }, Math.ceil(remaining) + 20);
+      }
+      positionBubble();
+      return;
+    }
+    hideBubble();
+  }
+
+  // Sur mobile, un appui sur le Père Noël affiche la phrase quelques secondes.
+  function tapBubble() {
+    if (!state || !state.bubbleEl || !pointerOverSanta()) return;
+    showBubble();
+    state.pointerInside = false;
+    if (state.bubbleTimer) global.clearTimeout(state.bubbleTimer);
+    state.bubbleTimer = global.setTimeout(function () {
+      state.bubbleTimer = 0;
+      refreshBubble();
+    }, 2600);
   }
 
   function tick(now) {
@@ -556,6 +769,7 @@
 
     update(dt);
     draw();
+    refreshBubble(now);
   }
 
   function recenterStatic() {
@@ -600,6 +814,15 @@
       snowCtx: null,
       santaCanvas: null,
       santaCtx: null,
+      pointerX: -1,
+      pointerY: -1,
+      pointerInside: false,
+      bubbleEl: null,
+      bubbleText: null,
+      bubbleTail: null,
+      bubbleVisible: false,
+      bubbleShownAt: 0,
+      bubbleTimer: 0,
     };
 
     state = st;
@@ -668,8 +891,45 @@
       }
     };
 
+    st.onPointerMove = function (event) {
+      if (!state || state !== st) return;
+      st.pointerX = event.clientX;
+      st.pointerY = event.clientY;
+      st.pointerInside = true;
+      refreshBubble();
+    };
+
+    st.onPointerDown = function (event) {
+      if (!state || state !== st) return;
+      st.pointerX = event.clientX;
+      st.pointerY = event.clientY;
+      if (event.pointerType === 'mouse') {
+        st.pointerInside = true;
+        refreshBubble();
+      } else {
+        tapBubble();
+      }
+    };
+
+    st.onPointerUp = function (event) {
+      if (!state || state !== st) return;
+      if (event.pointerType === 'mouse') return;
+      st.pointerInside = false;
+      refreshBubble();
+    };
+
+    st.onPointerLeave = function () {
+      if (!state || state !== st) return;
+      st.pointerInside = false;
+      refreshBubble();
+    };
+
     global.addEventListener('resize', st.onResize, { passive: true });
     global.document.addEventListener('visibilitychange', st.onVisibility);
+    global.addEventListener('pointermove', st.onPointerMove, { passive: true });
+    global.addEventListener('pointerdown', st.onPointerDown, { passive: true });
+    global.addEventListener('pointerup', st.onPointerUp, { passive: true });
+    global.document.addEventListener('pointerleave', st.onPointerLeave);
 
     if (st.media) {
       if (st.media.addEventListener) {
@@ -680,6 +940,8 @@
         st.mediaListenerType = 'addListener';
       }
     }
+
+    setupBubble();
 
     return st;
   }
@@ -716,6 +978,10 @@
 
     global.removeEventListener('resize', st.onResize);
     global.document.removeEventListener('visibilitychange', st.onVisibility);
+    global.removeEventListener('pointermove', st.onPointerMove);
+    global.removeEventListener('pointerdown', st.onPointerDown);
+    global.removeEventListener('pointerup', st.onPointerUp);
+    global.document.removeEventListener('pointerleave', st.onPointerLeave);
 
     if (st.media && st.mediaListenerType) {
       if (st.mediaListenerType === 'addEventListener') {
@@ -731,6 +997,7 @@
     if (st.santaCanvas && st.santaCanvas.parentNode) {
       st.santaCanvas.parentNode.removeChild(st.santaCanvas);
     }
+    stopBubble(st);
   }
 
   function setOptions(partial) {
@@ -753,6 +1020,7 @@
       return;
     }
 
+    const previousBubble = state.options.bubble;
     state.options = next;
 
     if (state.snowCanvas) {
@@ -761,6 +1029,17 @@
     if (state.santaCanvas) {
       state.santaCanvas.style.setProperty('z-index', String(next.zIndex + 1), 'important');
       state.santaCanvas.style.setProperty('opacity', String(next.santa.opacity), 'important');
+    }
+    if (state.bubbleEl) {
+      state.bubbleEl.style.setProperty('z-index', String(next.zIndex + 2), 'important');
+    }
+    if (
+      previousBubble.enabled !== next.bubble.enabled ||
+      previousBubble.text !== next.bubble.text
+    ) {
+      setupBubble();
+    } else if (state.bubbleEl) {
+      state.bubbleEl.style.setProperty('max-width', next.bubble.maxWidth + 'px', 'important');
     }
 
     layout(false);
@@ -803,6 +1082,7 @@
         height: global.innerHeight || 0,
         santa: null,
         snow: null,
+        bubble: null,
         paused: false,
         reduced: false,
         running: false,
@@ -829,6 +1109,11 @@
         count: state.flakes.length,
         mobile: state.width <= o.snow.mobileBreakpoint,
       },
+      bubble: {
+        enabled: o.bubble.enabled && !!o.bubble.text,
+        text: o.bubble.text,
+        visible: state.bubbleVisible,
+      },
       paused: state.userPaused,
       reduced: isReduced(),
       running: !!state.raf,
@@ -850,7 +1135,15 @@
   const boot = function () {
     const cfg = global.SantaDecoConfig || {};
     if (cfg.autoStart === false) return;
-    init(cfg);
+
+    const tag =
+      SCRIPT_TAG || global.document.querySelector('script[data-santa-message]');
+    const options = merge(cfg, {});
+    const message = tag && tag.dataset ? tag.dataset.santaMessage : '';
+    if (message) {
+      options.bubble = merge(options.bubble || {}, { text: message });
+    }
+    init(options);
   };
 
   if (global.document.readyState === 'loading') {
