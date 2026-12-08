@@ -1,4 +1,13 @@
-from flask import Blueprint, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
+)
 from sqlalchemy import select
 
 from app.extensions import db
@@ -130,6 +139,30 @@ def reglement():
         "public/reglement.html",
         pdfs={key: get_setting(f"regulation_pdf_{key}") for key in CAMPUSSES},
     )
+
+
+@bp.route("/reglement/reglement-interieur-foyz-<campus>.pdf")
+def reglement_pdf(campus):
+    """Sert le règlement stocké sous un nom lisible pour le lecteur PDF.
+
+    Le fichier téléversé porte un nom technique (horodatage + jeton + nom
+    d'origine) ; l'URL publique et l'en-tête Content-Disposition exposent un
+    nom stable, sans le préfixe de stockage.
+    """
+    if campus not in CAMPUSSES:
+        abort(404)
+    filename = get_setting(f"regulation_pdf_{campus}")
+    if not filename:
+        abort(404)
+    response = send_from_directory(
+        current_app.config["UPLOAD_FOLDER"],
+        filename,
+        mimetype="application/pdf",
+        download_name=f"reglement-interieur-foyz-{campus}.pdf",
+    )
+    response.headers["Content-Security-Policy"] = "default-src 'none'"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @bp.route("/liens")

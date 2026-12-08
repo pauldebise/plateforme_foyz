@@ -303,6 +303,59 @@ def test_media_removal_from_module_dev():
             (uploads / name).unlink(missing_ok=True)
 
 
+def test_regulation_pdf_exposes_a_friendly_url_and_name():
+    """La page publique ne divulgue pas le nom de stockage du règlement.
+
+    Le PDF est servi sous une URL stable et lisible, avec un
+    Content-Disposition inline portant ce même nom.
+    """
+    app = create_app()
+    uploads = Path(os.environ["UPLOAD_DIR"])
+    uploads.mkdir(parents=True, exist_ok=True)
+    stored = "20260101000000_AbCdEfGh_RI_FOYZ_2028.pdf"
+    (uploads / stored).write_bytes(b"%PDF-1.4\n")
+    with app.app_context():
+        previous = get_setting("regulation_pdf_brest")
+        set_setting("regulation_pdf_brest", stored)
+        db.session.commit()
+    try:
+        client = app.test_client()
+        page = client.get("/reglement").get_data(as_text=True)
+        _expect(stored not in page, "nom technique absent de la page publique")
+        _expect("RI_FOYZ_2028" not in page, "nom d'origine absent de la page publique")
+        friendly = "/reglement/reglement-interieur-foyz-brest.pdf"
+        _expect(friendly in page, "lien lisible présent dans la page publique")
+
+        res = client.get(friendly)
+        _expect(res.status_code == 200, f"règlement servi ({res.status_code})")
+        _expect(res.mimetype == "application/pdf", f"type PDF ({res.mimetype})")
+        _expect(res.data.startswith(b"%PDF-1.4"), "contenu du PDF servi")
+        disposition = res.headers.get("Content-Disposition", "")
+        _expect("inline" in disposition, f"affichage inline ({disposition})")
+        _expect(
+            "reglement-interieur-foyz-brest.pdf" in disposition,
+            f"nom lisible dans Content-Disposition ({disposition})",
+        )
+        _expect(
+            res.headers.get("X-Content-Type-Options") == "nosniff",
+            "MIME non deviné",
+        )
+
+        _expect(
+            client.get("/reglement/reglement-interieur-foyz-lyon.pdf").status_code == 404,
+            "campus inconnu -> 404",
+        )
+        _expect(
+            client.get("/reglement/reglement-interieur-foyz-paris.pdf").status_code == 404,
+            "campus sans règlement publié -> 404",
+        )
+    finally:
+        with app.app_context():
+            set_setting("regulation_pdf_brest", previous)
+            db.session.commit()
+        (uploads / stored).unlink(missing_ok=True)
+
+
 def test_admin_rejects_invalid_numbers_without_500():
     app = create_app()
     authed = _client(app)
