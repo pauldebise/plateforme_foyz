@@ -284,6 +284,7 @@ def test_pages_publiques_sans_paris():
 
     reglement = client.get("/reglement").get_data(as_text=True)
     _expect("Paris" not in reglement, "aucun règlement Paris")
+    _expect("Règlement intérieur — Brest" not in reglement, "titre sans suffixe de campus")
 
 
 def test_admin_ignore_le_campus_paris():

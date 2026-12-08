@@ -323,17 +323,17 @@ def test_regulation_pdf_exposes_a_friendly_url_and_name():
         page = client.get("/reglement").get_data(as_text=True)
         _expect(stored not in page, "nom technique absent de la page publique")
         _expect("RI_FOYZ_2028" not in page, "nom d'origine absent de la page publique")
-        friendly = "/reglement/reglement-interieur-foyz-brest.pdf"
-        _expect(friendly in page, "lien lisible présent dans la page publique")
+        friendly = "/reglement/reglement-interieur-foyz.pdf"
+        _expect(f"{friendly}?campus=brest" in page, "lien lisible présent dans la page publique")
 
-        res = client.get(friendly)
+        res = client.get(f"{friendly}?campus=brest")
         _expect(res.status_code == 200, f"règlement servi ({res.status_code})")
         _expect(res.mimetype == "application/pdf", f"type PDF ({res.mimetype})")
         _expect(res.data.startswith(b"%PDF-1.4"), "contenu du PDF servi")
         disposition = res.headers.get("Content-Disposition", "")
         _expect("inline" in disposition, f"affichage inline ({disposition})")
         _expect(
-            "reglement-interieur-foyz-brest.pdf" in disposition,
+            "reglement-interieur-foyz.pdf" in disposition,
             f"nom lisible dans Content-Disposition ({disposition})",
         )
         _expect(
@@ -342,11 +342,11 @@ def test_regulation_pdf_exposes_a_friendly_url_and_name():
         )
 
         _expect(
-            client.get("/reglement/reglement-interieur-foyz-lyon.pdf").status_code == 404,
+            client.get(f"{friendly}?campus=lyon").status_code == 404,
             "campus inconnu -> 404",
         )
         _expect(
-            client.get("/reglement/reglement-interieur-foyz-paris.pdf").status_code == 404,
+            client.get(f"{friendly}?campus=paris").status_code == 404,
             "campus sans règlement publié -> 404",
         )
     finally:

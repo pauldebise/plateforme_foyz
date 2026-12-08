@@ -141,14 +141,16 @@ def reglement():
     )
 
 
-@bp.route("/reglement/reglement-interieur-foyz-<campus>.pdf")
-def reglement_pdf(campus):
+@bp.route("/reglement/reglement-interieur-foyz.pdf")
+def reglement_pdf():
     """Sert le règlement stocké sous un nom lisible pour le lecteur PDF.
 
     Le fichier téléversé porte un nom technique (horodatage + jeton + nom
     d'origine) ; l'URL publique et l'en-tête Content-Disposition exposent un
-    nom stable, sans le préfixe de stockage.
+    nom stable, sans le préfixe de stockage. Le campus est porté par la query
+    string (plusieurs campus actifs) ou par le campus par défaut.
     """
+    campus = request.args.get("campus") or DEFAULT_CAMPUS
     if campus not in CAMPUSSES:
         abort(404)
     filename = get_setting(f"regulation_pdf_{campus}")
@@ -158,7 +160,7 @@ def reglement_pdf(campus):
         current_app.config["UPLOAD_FOLDER"],
         filename,
         mimetype="application/pdf",
-        download_name=f"reglement-interieur-foyz-{campus}.pdf",
+        download_name="reglement-interieur-foyz.pdf",
     )
     response.headers["Content-Security-Policy"] = "default-src 'none'"
     response.headers["X-Content-Type-Options"] = "nosniff"

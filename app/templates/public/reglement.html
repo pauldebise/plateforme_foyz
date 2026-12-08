@@ -3,16 +3,17 @@
 {% block content %}
 <h1 class="h3 mb-4"><i class="bi bi-journal-text"></i> Règlement intérieur</h1>
 <div class="row g-4">
+  {% set single_campus = CAMPUSSES|length == 1 %}
   {% for key, filename in pdfs.items() %}
   <div class="{{ 'col-12' if pdfs|length == 1 else 'col-md-6' }}">
     <div class="card h-100">
-      <div class="card-header">Règlement intérieur — {{ CAMPUSSES[key] }}</div>
+      <div class="card-header">Règlement intérieur{% if not single_campus %} — {{ CAMPUSSES[key] }}{% endif %}</div>
       <div class="card-body">
         {% if filename %}
-          <p>Dernière version du règlement intérieur du Foy'z de {{ CAMPUSSES[key] }} :</p>
-          {% set pdfurl = url_for('public.reglement_pdf', campus=key) %}
+          <p>Dernière version du règlement intérieur du Foy'z{% if not single_campus %} de {{ CAMPUSSES[key] }}{% endif %} :</p>
+          {% set pdfurl = url_for('public.reglement_pdf') if single_campus else url_for('public.reglement_pdf', campus=key) %}
           <a class="btn btn-primary mb-3" href="{{ pdfurl }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf"></i> Télécharger / consulter</a>
-          <iframe src="{{ pdfurl }}" class="w-100 border rounded" style="height: 420px;" title="Règlement intérieur — {{ CAMPUSSES[key] }}"></iframe>
+          <iframe src="{{ pdfurl }}" class="w-100 border rounded" style="height: 420px;" title="Règlement intérieur{% if not single_campus %} — {{ CAMPUSSES[key] }}{% endif %}"></iframe>
         {% else %}
           <p class="text-muted">Le règlement n'a pas encore été publié.</p>
         {% endif %}
